@@ -1,0 +1,33 @@
+# Render Blueprint for AUDIT INTELLIGENCE.
+# Free plans are ONLY for a temporary technical preview, not production data.
+services:
+  - type: web
+    name: audit-intelligence-preview
+    runtime: python
+    region: frankfurt
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: audit-intelligence-preview-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SYNC_INTERVAL_HOURS
+        value: "12"
+
+databases:
+  - name: audit-intelligence-preview-db
+    region: frankfurt
+    plan: free
+    databaseName: audit_intelligence
+    user: audit_app
