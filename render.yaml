@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: audit-intelligence
+    runtime: python
+    region: frankfurt
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: audit-intelligence-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SYNC_INTERVAL_HOURS
+        value: "12"
+      - key: RUN_SCHEDULER
+        value: "true"
+      - key: LEGAL_AI_API_KEY
+        sync: false
+      - key: LEGAL_AI_BASE_URL
+        sync: false
+      - key: LEGAL_AI_MODEL
+        sync: false
+      - key: LEGAL_AI_TIMEOUT_SECONDS
+        value: "45"
+
+databases:
+  - name: audit-intelligence-db
+    region: frankfurt
+    plan: free
+    databaseName: audit_intelligence
+    user: audit_app
